@@ -1,5 +1,5 @@
 trigger AccountTrigger on Account (before insert) {
-
+// we didnt use if(trgger.isbefore) then under this is insert , beacsue in arameter only before insert operation there , if its in multi parameter like below we need to mention is before , isafter
     for(Account ac : Trigger.new) {
 
         if(ac.Rating == null) {
