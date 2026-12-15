@@ -4,5 +4,6 @@
 <img width="627" height="83" alt="image" src="https://github.com/user-attachments/assets/ceba078c-141d-4ff5-ba92-d5faa58f6354" />
 
 parant->child and veice versa during soql
-![Uploading image.png…]()
+<img width="954" height="310" alt="image" src="https://github.com/user-attachments/assets/38fda510-1989-4402-ad7f-ed0d500120a6" />
+
 
