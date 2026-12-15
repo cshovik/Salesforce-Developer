@@ -3,3 +3,6 @@
 
 <img width="627" height="83" alt="image" src="https://github.com/user-attachments/assets/ceba078c-141d-4ff5-ba92-d5faa58f6354" />
 
+parant->child and veice versa during soql
+![Uploading image.png…]()
+
