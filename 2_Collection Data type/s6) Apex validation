@@ -1,0 +1,111 @@
+//ques : duplication error in job openning if location and job title same during insert and update
+public class jobOpeningHandler{
+//------------------------------- before Insert---------------------------------------------
+    public static void beforeInsert(List<Job_Opening__c>joList){
+          Set<String> jobTitle = new Set<String>();
+          Set<String> location = new Set<String>();
+         
+         for(Job_Opening__c jo: joList){
+           if(jo.Job_Title__c != Null && jo.Location__c != Null){
+              jobTitle.add(jo.Job_Title__c.trim().tolowerCase());
+              location.add(jo.Location__c.trim().tolowerCase());
+           }
+         }
+         
+         if(jobTitle.isEmpty() || location.isEmpty()){
+           return;
+         }
+         List<Job_Opening__c> ls =[
+         Select Job_Title__c,Location__c
+         from Job_Opening__c
+         Where Job_Title__c IN:jobTitle
+         AND Location__c IN: location
+         ];
+         
+         
+         Set<String> existingKeys = new Set<String>();
+         for(Job_Opening__c jo: ls){
+            String key= jo.Job_Title__c.trim().tolowerCase() + '-' +jo.Location__c.trim().tolowerCase();
+            existingKeys.add(key);       
+         }
+          //we used '-' in one string variable to find matching duplicate , if we keep 2 value separate then example title: dev , location: kol
+        // it will show dev already have kol location , but may not , maybe already another title tester have kol location, so it cant find identical in same string tahstwhy 
+        //keep both value in same string using'-' so that we can match 2 value in same string so sa,e string dev-kolkata or test-kolkata , easy to find duplicate
+         
+         Set<String> store = new Set<String>();
+         for(Job_Opening__c jo: joList){
+         
+           if(jo.Job_Title__c != Null && jo.Location__c != Null){
+           String temp = jo.Job_Title__c.trim().tolowercase() +'-'+ jo.Location__c.trim().tolowercase();
+           
+              if(existingKeys.contains(temp)){
+                jo.addError('Dublicate Job Opening: Job title and Location');
+              }
+              
+              if(store.contains(temp)){
+                jo.addError('Dublicate Job Opening: Job title and Location');
+              }else{
+                store.add(temp);
+              }
+           }
+         }
+         
+       } 
+  //-------------------------------  before update -------------------------------------------   
+     public static void beforeUpdate(List<Job_Opening__c>lst, Map<Id,Job_Opening__c>mp){
+         Set<String> jobTitle = new Set<String>();
+         Set<String> location = new Set<String>();
+         Set<Id> recordId = new Set<Id>(); // contain id of updated record
+         List<Job_Opening__c> changedRecords = new List<Job_Opening__c>(); //contain only those record where title and location updated bcz lst contain all record including other field updation
+         
+         for(Job_Opening__c jo: lst){
+            Job_Opening__c oldmap= mp.get(jo.Id);
+            if(jo.Job_Title__c != oldmap.Job_Title__c || jo.Location__c != oldmap.Location__c){
+              if(jo.Job_Title__c != Null && jo.Location__c != Null){
+                 jobTitle.add(jo.Job_Title__c.trim().tolowerCase());
+                 location.add(jo.Location__c.trim().tolowerCase());
+                 recordId.add(jo.Id);
+                 changedRecords.add(jo);
+               }
+              }           
+         }
+         if(jobTitle.isEmpty() || location.isEmpty()){
+           return;
+         }
+         
+         List<Job_Opening__c> ls =[
+         Select Job_Title__c,Location__c
+         from Job_Opening__c
+         Where Job_Title__c IN:jobTitle
+         AND Location__c IN: location
+         AND Id NOT IN:recordId   //it wont fetch the same record that is updating , otherwise it will give error of duplication for same id, if just we change the capitalization but keep title and location same
+         ];                       //we just want to find duplication in diffrent id not same id thatwhy no need to fetch same id
+         
+         Set<String> existingKeys = new Set<String>();
+         for(Job_Opening__c jo: ls){
+            String key= jo.Job_Title__c.trim().tolowerCase() + '-' +jo.Location__c.trim().tolowerCase();
+            existingKeys.add(key);       
+         }
+         
+         Set<String> store = new Set<String>();
+         //instead of lst we use changerecord in loop becsaue of unnecesary iteration , lst include other field updation also
+         for(Job_Opening__c jo: changedRecords){
+         
+           if(jo.Job_Title__c != Null && jo.Location__c != Null){
+           String temp = jo.Job_Title__c.trim().tolowercase() +'-'+ jo.Location__c.trim().tolowercase();
+           
+              if(existingKeys.contains(temp)){
+                jo.addError('Dublicate Job Opening: Job title and Location');
+              }
+              
+              if(store.contains(temp)){
+                jo.addError('Dublicate Job Opening: Job title and Location');
+              }else{
+                store.add(temp);
+              }
+           }
+         }
+              
+     } 
+
+}
