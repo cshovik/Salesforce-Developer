@@ -2,7 +2,7 @@
 //in delete for last child delete , we used to fallback 0 , so that if child exist , it will override the total run if not it will show as 0
 //Its rollup summary in apex
 public class LiveScoreTriggerHandler{
-//for afterInsert
+//--------------------------------------- afterInsert-------------------------------------------------------
       public static void afterInsert(List<Live_Score__c>lst){
          Set<Id>st = new Set<ID>();
          for(Live_Score__c li : lst){
@@ -33,7 +33,7 @@ public class LiveScoreTriggerHandler{
          
          }
       }
-//for after update     
+//---------------------------- after update --------------------------------------------------------------------------     
       public static void afterUpdate(List<Live_Score__c>lst, Map<Id,Live_Score__c>oldmp){
          Set<Id>st = new Set<ID>();
          for(Live_Score__c li : lst){
@@ -70,7 +70,7 @@ public class LiveScoreTriggerHandler{
           }
          }
          
-//for after delete-  Runs when a Live Score is deleted (uses Trigger.old)
+//-------------------------- after delete-  Runs when a Live Score is deleted (uses Trigger.old) --------------------------------------
 
         public static void afterDelete(List<Live_Score__c>oldlst){
         Set<Id>st = new Set<ID>();
@@ -110,7 +110,7 @@ public class LiveScoreTriggerHandler{
          }
         
         }
-//Undelete:  Runs when a Live Score is restored from the Recycle Bin 
+//-------------------------- Undelete:  Runs when a Live Score is restored from the Recycle Bin --------------------------------------
 //same concept as afterinsert
         public static void afterUndelete(List<Live_Score__c>lst){
          Set<Id>st = new Set<ID>();
